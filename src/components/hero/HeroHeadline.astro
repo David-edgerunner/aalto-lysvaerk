@@ -1,0 +1,68 @@
+<section class="home-hero" aria-labelledby="hero-title" data-hero-headline>
+  <div class="page-shell hero-inner">
+    <h1 id="hero-title" class="display-xl hero-title" data-splitting>
+      Søren Aalto designs <em>light</em> for buildings, civic spaces, and the people who use them at night.
+    </h1>
+    <p class="mono-sm hero-caption">EST. 2014 — COPENHAGEN — CVR 38 41 92 07</p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero-headline]');
+  if (root) {
+    window.requestAnimationFrame(() => {
+      window.setTimeout(async () => {
+        const { heroHeadlineEnter } = await import('@/lib/motion/heroHeadlineEnter');
+        const cleanup = heroHeadlineEnter(root);
+        document.addEventListener('astro:before-swap', cleanup, { once: true });
+      }, 300);
+    });
+  }
+</script>
+
+<style>
+  .home-hero {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    min-height: 100svh;
+    display: grid;
+    align-content: end;
+    padding-top: 112px;
+    padding-bottom: clamp(28px, 4vw, 56px);
+  }
+
+  .hero-title {
+    max-width: 13.2ch;
+    font-size: clamp(64px, 10vw, 156px);
+  }
+
+  .hero-title em {
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .hero-caption {
+    position: absolute;
+    right: var(--outer);
+    bottom: clamp(24px, 4vw, 56px);
+  }
+
+  @media (max-width: 760px) {
+    .hero-title {
+      max-width: 7ch;
+      font-size: 56px;
+      line-height: 0.96;
+    }
+
+    .hero-caption {
+      position: static;
+      margin-top: 32px;
+    }
+  }
+</style>

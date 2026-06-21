@@ -1,0 +1,288 @@
+---
+import EmblaCarousel from '@/components/common/EmblaCarousel.astro';
+
+interface Props {
+  project: any;
+  nextProject: any;
+}
+
+interface TechnicalRow {
+  label: string;
+  value: string;
+}
+
+const { project, nextProject } = Astro.props;
+const data = project.data;
+const facts = [
+  ['Client', data.client],
+  ['Location', data.location],
+  ['Year', String(data.year)],
+  ['Typology', data.typology],
+  ['Collaborators', data.collaborators],
+  ['Photographer', data.photographer]
+];
+---
+
+<article class="case-study">
+  <header class="case-cover" data-case-cover>
+    <img
+      src={data.cover}
+      alt={`${data.title} cover image`}
+      width="1800"
+      height="1013"
+      decoding="async"
+      data-cover-image
+      data-placeholder="true"
+    />
+    <div class="case-cover-title page-shell">
+      <p class="mono-sm">{data.number}</p>
+      <h1 class="display-lg">{data.title}</h1>
+    </div>
+  </header>
+
+  <section class="fact-strip page-shell" data-fact-strip aria-label="Project facts">
+    {
+      facts.map(([label, value]) => (
+        <div data-fact-field>
+          <span class="mono-sm">{label}</span>
+          <p>{value}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="page-shell brief-section site-section">
+    <h2 class="mono-sm">Brief</h2>
+    <p class="display-md">{data.brief}</p>
+  </section>
+
+  <section class="page-shell approach-section site-section">
+    <h2 class="mono-sm">Approach</h2>
+    <div class="approach-copy">
+      <p>{data.approach}</p>
+    </div>
+  </section>
+
+  <section class="page-shell gallery-section site-section" aria-labelledby="gallery-title">
+    <h2 id="gallery-title" class="mono-sm">Image gallery</h2>
+    <EmblaCarousel images={data.images} />
+  </section>
+
+  <section class="page-shell technical-section site-section" aria-labelledby="technical-title">
+    <h2 id="technical-title" class="mono-sm">Technical detail</h2>
+    <table>
+      <tbody>
+        {
+          data.technical.map((row: TechnicalRow) => (
+            <tr>
+              <th scope="row" class="mono-sm">{row.label}</th>
+              <td>{row.value}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <a class="next-project page-shell" href={`/work/${nextProject.slug}`} data-next-project>
+    <span class="mono-sm">Next project</span>
+    <span class="display-md next-title">{nextProject.data.title}</span>
+    <span class="next-image-wrap">
+      <img
+        src={nextProject.data.cover}
+        alt={`${nextProject.data.title} preview`}
+        width="960"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        data-next-image
+        data-placeholder="true"
+      />
+    </span>
+    <span class="next-rule" data-next-rule></span>
+  </a>
+</article>
+
+<script>
+  import { caseStudyCoverParallax } from '@/lib/motion/caseStudyCoverParallax';
+  import { factStripStagger } from '@/lib/motion/factStripStagger';
+  import { nextProjectHover } from '@/lib/motion/nextProjectHover';
+
+  const cleanups: Array<() => void> = [];
+  const cover = document.querySelector<HTMLElement>('[data-case-cover]');
+  const facts = document.querySelector<HTMLElement>('[data-fact-strip]');
+  const next = document.querySelector<HTMLElement>('[data-next-project]');
+
+  if (cover) cleanups.push(caseStudyCoverParallax(cover));
+  if (facts) cleanups.push(factStripStagger(facts));
+  if (next) cleanups.push(nextProjectHover(next));
+
+  document.addEventListener('astro:before-swap', () => cleanups.forEach((cleanup) => cleanup()), { once: true });
+</script>
+
+<style>
+  .case-cover {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--paper-alt);
+  }
+
+  .case-cover img {
+    width: 100%;
+    height: 100svh;
+    object-fit: cover;
+  }
+
+  .case-cover-title {
+    position: absolute;
+    inset: auto 0 clamp(32px, 5vw, 72px);
+    color: var(--paper);
+    mix-blend-mode: difference;
+  }
+
+  .case-cover-title h1 {
+    margin-top: 12px;
+    font-style: italic;
+  }
+
+  .fact-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .fact-strip div {
+    padding: 20px 16px 20px 0;
+    border-right: 1px solid var(--rule);
+  }
+
+  .fact-strip div:last-child {
+    border-right: 0;
+  }
+
+  .fact-strip p {
+    margin: 8px 0 0;
+  }
+
+  .brief-section,
+  .approach-section,
+  .gallery-section,
+  .technical-section {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .brief-section h2,
+  .approach-section h2,
+  .gallery-section h2,
+  .technical-section h2 {
+    grid-column: span 2;
+  }
+
+  .brief-section p {
+    grid-column: 3 / 12;
+  }
+
+  .approach-copy {
+    grid-column: 3 / 11;
+    columns: 2;
+    column-gap: 32px;
+  }
+
+  .gallery-section .embla,
+  .technical-section table {
+    grid-column: 3 / -1;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    border-top: 1px solid var(--rule);
+    padding: 16px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    width: 30%;
+    padding-right: 24px;
+  }
+
+  .next-project {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(260px, 5fr);
+    gap: 32px;
+    align-items: end;
+    padding-block: clamp(64px, 11vw, 160px);
+    border-top: 1px solid var(--rule);
+  }
+
+  .next-title {
+    grid-column: 1;
+    font-style: italic;
+  }
+
+  .next-image-wrap {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    overflow: hidden;
+  }
+
+  .next-image-wrap img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: var(--paper-alt);
+  }
+
+  .next-rule {
+    position: absolute;
+    left: var(--outer);
+    right: var(--outer);
+    bottom: clamp(64px, 11vw, 160px);
+    height: 1px;
+    background: var(--lumen);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (max-width: 900px) {
+    .fact-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brief-section h2,
+    .approach-section h2,
+    .gallery-section h2,
+    .technical-section h2,
+    .brief-section p,
+    .approach-copy,
+    .gallery-section .embla,
+    .technical-section table {
+      grid-column: 1 / -1;
+    }
+
+    .approach-copy {
+      columns: 1;
+    }
+
+    .next-project {
+      grid-template-columns: 1fr;
+    }
+
+    .next-title,
+    .next-image-wrap {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+</style>

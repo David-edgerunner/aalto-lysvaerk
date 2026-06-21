@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const posts = (await getCollection('journal')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Journal | Søren Aalto">
+  <section class="journal-index page-shell">
+    <h1 class="display-lg">Journal</h1>
+    <div class="post-list" data-journal-list>
+      {
+        posts.map((post) => (
+          <a class="post-row" href={`/journal/${post.slug}`} data-journal-row>
+            <time class="mono-sm" datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0, 10)}</time>
+            <span class="display-md post-title">{post.data.title}</span>
+            <span>{post.data.excerpt}</span>
+            <span class="post-rule" data-post-rule></span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { registerGsap, prefersReducedMotion } from '@/lib/motion/registerGsap';
+
+  if (!prefersReducedMotion()) {
+    const { gsap } = registerGsap();
+    document.querySelectorAll<HTMLElement>('[data-journal-row]').forEach((row) => {
+      const title = row.querySelector<HTMLElement>('.post-title');
+      const rule = row.querySelector<HTMLElement>('[data-post-rule]');
+      if (!title || !rule) return;
+      const timeline = gsap.timeline({ paused: true });
+      timeline.to(title, { x: -12, duration: 0.4, ease: 'power2.inOut' }, 0);
+      timeline.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power2.inOut' }, 0);
+      row.addEventListener('mouseenter', () => timeline.play());
+      row.addEventListener('mouseleave', () => timeline.reverse());
+      row.addEventListener('focusin', () => timeline.play());
+      row.addEventListener('focusout', () => timeline.reverse());
+    });
+  }
+</script>
+
+<style>
+  .journal-index {
+    padding-top: clamp(128px, 16vw, 220px);
+    padding-bottom: clamp(64px, 11vw, 160px);
+  }
+
+  .post-list {
+    margin-top: 64px;
+    display: grid;
+  }
+
+  .post-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 160px minmax(260px, 5fr) minmax(220px, 3fr);
+    gap: 32px;
+    align-items: baseline;
+    padding-block: 28px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .post-row:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .post-title {
+    font-style: normal;
+  }
+
+  .post-rule {
+    position: absolute;
+    left: 160px;
+    right: 0;
+    bottom: 22px;
+    height: 1px;
+    background: var(--lumen);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (max-width: 860px) {
+    .post-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .post-rule {
+      left: 0;
+    }
+  }
+</style>

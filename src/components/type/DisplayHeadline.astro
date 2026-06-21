@@ -1,0 +1,12 @@
+---
+interface Props {
+  text: string;
+  level?: 'h1' | 'h2' | 'p';
+  class?: string;
+}
+
+const { text, level = 'h2', class: className = 'display-lg' } = Astro.props;
+const Tag = level;
+---
+
+<Tag class={className} data-splitting>{text}</Tag>

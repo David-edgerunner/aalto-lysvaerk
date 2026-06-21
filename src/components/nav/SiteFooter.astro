@@ -1,0 +1,71 @@
+---
+const buildDate = new Date().toISOString().slice(0, 10);
+---
+
+<footer class="site-footer site-section">
+  <div class="page-shell footer-grid">
+    <section>
+      <h2 class="mono-sm">Contact</h2>
+      <address class="footer-list body-sm">
+        <a href="mailto:studio@aaltolysvaerk.dk">studio@aaltolysvaerk.dk</a>
+        <a href="tel:+4531419207">+45 31 41 92 07</a>
+        <span>Jagtvej 69, 2200 Copenhagen N</span>
+      </address>
+    </section>
+    <section>
+      <h2 class="mono-sm">Social</h2>
+      <div class="footer-list body-sm">
+        <a href="https://www.instagram.com/" rel="noreferrer">Instagram</a>
+        <a href="https://www.linkedin.com/" rel="noreferrer">LinkedIn</a>
+      </div>
+    </section>
+    <section>
+      <h2 class="mono-sm">Colophon</h2>
+      <p class="body-sm">
+        Set in Astro. Fonts by Fraunces, Inter Tight, and JetBrains Mono. Last updated {buildDate}.
+      </p>
+    </section>
+  </div>
+  <div class="page-shell footer-word" aria-hidden="true">
+    <span class="display-xl">Lys</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .footer-grid > section {
+    grid-column: span 4;
+  }
+
+  .footer-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    font-style: normal;
+  }
+
+  .footer-word {
+    margin-top: clamp(56px, 9vw, 120px);
+  }
+
+  .footer-word span {
+    display: block;
+    transform: translateY(0.13em);
+  }
+
+  @media (max-width: 760px) {
+    .footer-grid > section {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

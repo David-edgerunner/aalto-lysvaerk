@@ -1,0 +1,80 @@
+---
+interface Props {
+  project: {
+    slug: string;
+    data: {
+      number: string;
+      title: string;
+      year: number;
+      typology: string;
+      cover: string;
+    };
+  };
+  span?: string;
+}
+
+const { project, span = 'span-4' } = Astro.props;
+---
+
+<a class={`project-card ${span}`} href={`/work/${project.slug}`} data-typology={project.data.typology}>
+  <img
+    src={project.data.cover}
+    alt={`${project.data.title} lighting project`}
+    width="960"
+    height="600"
+    loading="lazy"
+    decoding="async"
+    data-placeholder="true"
+  />
+  <div class="project-card-meta">
+    <span class="mono-sm">{project.data.number}</span>
+    <h2 class="display-md">{project.data.title}</h2>
+    <p class="mono-sm">{project.data.year} — {project.data.typology}</p>
+  </div>
+</a>
+
+<style>
+  .project-card {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .project-card img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: var(--paper-alt);
+  }
+
+  .project-card h2 {
+    margin-block: 8px;
+    font-style: italic;
+  }
+
+  .span-4 {
+    grid-column: span 4;
+  }
+
+  .span-7 {
+    grid-column: span 7;
+  }
+
+  .span-5 {
+    grid-column: span 5;
+  }
+
+  .span-12 {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 900px) {
+    .project-card,
+    .span-4,
+    .span-5,
+    .span-7,
+    .span-12 {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

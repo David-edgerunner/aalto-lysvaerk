@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/work/ProjectCard.astro';
+
+const projects = (await getCollection('work')).sort((a, b) => a.data.number.localeCompare(b.data.number));
+const filters = ['all', 'museum', 'civic', 'transit', 'residential', 'installation'];
+const spans = ['span-7', 'span-5', 'span-4', 'span-7', 'span-12'];
+---
+
+<BaseLayout title="Work | Søren Aalto">
+  <section class="work-index page-shell">
+    <header class="work-header">
+      <h1 class="display-lg">Work, 2014–present.</h1>
+      <div class="filters mono-sm" aria-label="Work filters" data-work-filters>
+        {
+          filters.map((filter, index) => (
+            <button type="button" data-filter={filter} aria-pressed={index === 0 ? 'true' : 'false'}>
+              {filter}
+            </button>
+          ))
+        }
+      </div>
+    </header>
+    <div class="project-grid" data-project-grid>
+      {projects.map((project, index) => <ProjectCard project={project} span={spans[index]} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-project-grid]');
+  const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+
+  if (root && filters.length) {
+    filters.forEach((button) => {
+      button.addEventListener('click', async () => {
+        const { registerGsap, prefersReducedMotion } = await import('@/lib/motion/registerGsap');
+        const { gsap, Flip } = registerGsap();
+        const filter = button.dataset.filter ?? 'all';
+        const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-typology]'));
+        const state = prefersReducedMotion() ? null : Flip.getState(cards);
+
+        filters.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        cards.forEach((card) => {
+          const visible = filter === 'all' || card.dataset.typology === filter;
+          card.hidden = !visible;
+        });
+
+        if (state) {
+          Flip.from(state, {
+            duration: 0.48,
+            ease: 'power2.inOut',
+            absolute: true,
+            onEnter: (elements) => gsap.fromTo(elements, { opacity: 0 }, { opacity: 1, duration: 0.24 }),
+            onLeave: (elements) => gsap.to(elements, { opacity: 0, duration: 0.18 })
+          });
+        }
+      });
+    });
+  }
+</script>
+
+<style>
+  .work-index {
+    padding-top: clamp(128px, 16vw, 220px);
+    padding-bottom: clamp(64px, 11vw, 160px);
+  }
+
+  .work-header {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+    align-items: end;
+    margin-bottom: 64px;
+  }
+
+  .work-header h1 {
+    grid-column: 1 / 9;
+  }
+
+  .filters {
+    grid-column: 9 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px 16px;
+  }
+
+  .filters button {
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    padding: 0;
+  }
+
+  .filters button[aria-pressed="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--lumen);
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 64px 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .work-header h1,
+    .filters {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+</style>

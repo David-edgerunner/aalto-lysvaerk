@@ -1,0 +1,64 @@
+---
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const navItems = [
+  { href: '/work', label: 'Work' },
+  { href: '/studio', label: 'Studio' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/contact', label: 'Contact' }
+];
+---
+
+<header class="site-header page-shell">
+  <a class="mono-sm studio-mark" href="/" aria-label="Aalto Lysværk home">Aalto Lysværk</a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    {
+      navItems.map((item) => {
+        const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+        return (
+          <a class:list={['mono-sm', { 'accent-rule': active }]} href={item.href} aria-current={active ? 'page' : undefined}>
+            {item.label}
+          </a>
+        );
+      })
+    }
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    z-index: 30;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 24px;
+    mix-blend-mode: multiply;
+  }
+
+  .studio-mark {
+    white-space: nowrap;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(12px, 2vw, 28px);
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .site-header {
+      position: absolute;
+      align-items: flex-start;
+      padding-block: 18px;
+    }
+
+    .site-nav {
+      gap: 8px 14px;
+    }
+  }
+</style>

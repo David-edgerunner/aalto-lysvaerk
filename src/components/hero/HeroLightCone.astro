@@ -1,0 +1,62 @@
+<div class="light-cone" aria-hidden="true">
+  <canvas data-light-cone></canvas>
+</div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-light-cone]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas && !reduced) {
+    const container = canvas.closest('.light-cone');
+    const start = () => {
+      const idle = 'requestIdleCallback' in window
+        ? window.requestIdleCallback
+        : (callback: IdleRequestCallback) => window.setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 0 }), 1600);
+
+      idle(async () => {
+        if (window.matchMedia('(max-width: 760px)').matches) return;
+        const { createLightCone } = await import('@/lib/three/lightCone');
+        const cleanup = createLightCone(canvas);
+        document.addEventListener('astro:before-swap', cleanup, { once: true });
+      }, { timeout: 5200 });
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      start();
+      observer.disconnect();
+    });
+
+    if (container) observer.observe(container);
+  }
+</script>
+
+<style>
+  .light-cone {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 54vw;
+    min-width: 520px;
+    pointer-events: none;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 820px) {
+    .light-cone {
+      inset: 0;
+      width: 100%;
+      min-width: 0;
+      opacity: 0.72;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .light-cone {
+      display: none;
+    }
+  }
+</style>

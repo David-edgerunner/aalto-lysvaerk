@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const recognition = [
+  'IALD Northern European committee',
+  'KADK daylight modelling seminar',
+  'Dezeen Awards 2024 shortlist',
+  'IF Design Award 2023',
+  'Wallpaper* Design Directory',
+  'Danish Arts Foundation lecture series'
+];
+const spine = 'BIOGRAPHY'.split('');
+---
+
+<BaseLayout title="Studio | Søren Aalto">
+  <section class="studio-page page-shell">
+    <div class="bio-spine" aria-hidden="true">
+      {spine.map((letter) => <span class="mono-sm">{letter}</span>)}
+    </div>
+    <div class="bio-copy">
+      <h1 class="display-lg">Studio</h1>
+      <p>
+        Søren Aalto is a lighting designer based in Copenhagen. He trained as an architect at KADK before specialising in light at the Bartlett, and worked at Speirs Major in London for eight years before founding Aalto Lysværk in 2021. His practice covers museums, civic infrastructure, hotels, and a small number of private residences each year. He teaches a seminar on daylight modelling at KADK each spring and serves on the IALD's Northern European committee.
+      </p>
+      <p>
+        The studio is small by design. Søren works directly with project leads from concept through commissioning, with specialist support added only when the work requires it.
+      </p>
+      <p>
+        The practice is concerned with legibility, restraint, maintenance, and the behaviour of light over time. It treats mock-ups and night visits as primary design tools.
+      </p>
+    </div>
+    <img
+      class="studio-photo"
+      src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=82"
+      alt="Søren Aalto in his studio, Nørrebro, Copenhagen, 2025."
+      width="1000"
+      height="1250"
+      loading="eager"
+      decoding="async"
+      data-placeholder="true"
+    />
+    <aside class="recognition-list" aria-label="Recognition">
+      <h2 class="mono-sm">Recognition</h2>
+      <ul>
+        {recognition.map((item) => <li>{item}</li>)}
+      </ul>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .studio-page {
+    min-height: 100svh;
+    padding-top: clamp(128px, 16vw, 220px);
+    padding-bottom: clamp(64px, 11vw, 160px);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .bio-spine {
+    grid-column: 1;
+    display: grid;
+    align-content: space-between;
+    min-height: 100%;
+    border-right: 1px solid var(--rule);
+  }
+
+  .bio-copy {
+    grid-column: 3 / 9;
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+
+  .bio-copy h1 {
+    margin-bottom: 24px;
+  }
+
+  .studio-photo {
+    grid-column: 4 / 9;
+    width: 100%;
+    height: calc(17px * 1.55 * 18);
+    object-fit: cover;
+    align-self: center;
+  }
+
+  .recognition-list {
+    grid-column: 10 / -1;
+    align-self: start;
+    border-top: 1px solid var(--ink);
+    padding-top: 16px;
+  }
+
+  .recognition-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+    display: grid;
+    gap: 16px;
+  }
+
+  .recognition-list li {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .bio-spine {
+      grid-column: 1 / -1;
+      display: flex;
+      min-height: auto;
+      gap: 8px;
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
+    }
+
+    .bio-copy,
+    .studio-photo,
+    .recognition-list {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

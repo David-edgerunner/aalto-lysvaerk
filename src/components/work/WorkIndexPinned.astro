@@ -1,0 +1,125 @@
+---
+interface Project {
+  slug: string;
+  data: {
+    title: string;
+    number: string;
+    cover: string;
+    typology: string;
+    year: number;
+  };
+}
+
+const { projects } = Astro.props as { projects: Project[] };
+---
+
+<section class="work-pin site-section" data-pinned-work aria-labelledby="selected-work-title">
+  <div class="page-shell work-pin-inner">
+    <div class="work-pin-meta">
+      <h2 id="selected-work-title" class="mono-sm">Selected work</h2>
+      <span class="mono-sm work-counter" data-work-counter>01</span>
+    </div>
+    <div class="work-stage">
+      {
+        projects.map((project) => (
+          <a class="work-panel" href={`/work/${project.slug}`} data-work-panel>
+            <div class="work-panel-copy">
+              <span class="mono-sm">{project.data.number} / {project.data.year} / {project.data.typology}</span>
+              <h3 class="display-lg">{project.data.title}</h3>
+            </div>
+            <img
+              src={project.data.cover}
+              alt={`${project.data.title} architectural lighting study`}
+              width="960"
+              height="600"
+              loading="lazy"
+              decoding="async"
+              data-placeholder="true"
+            />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-pinned-work]');
+  if (root) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      window.setTimeout(async () => {
+        const { pinnedWorkIndex } = await import('@/lib/motion/pinnedWorkIndex');
+        const cleanup = pinnedWorkIndex(root);
+        document.addEventListener('astro:before-swap', cleanup, { once: true });
+      }, 0);
+      observer.disconnect();
+    }, { rootMargin: '320px 0px' });
+
+    observer.observe(root);
+  }
+</script>
+
+<style>
+  .work-pin {
+    min-height: 100svh;
+  }
+
+  .work-pin-inner {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: 48px;
+  }
+
+  .work-pin-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .work-stage {
+    position: relative;
+    min-height: min(54vw, 680px);
+  }
+
+  .work-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(280px, 5fr);
+    align-items: end;
+    gap: 32px;
+    padding-block: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .is-pinned .work-panel {
+    position: absolute;
+    inset: 0;
+    border-top: 0;
+  }
+
+  .work-panel h3 {
+    max-width: 8ch;
+    margin-top: 16px;
+    font-style: italic;
+  }
+
+  .work-panel img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: var(--paper-alt);
+  }
+
+  @media (max-width: 800px) {
+    .work-stage {
+      min-height: 0;
+    }
+
+    .work-panel,
+    .is-pinned .work-panel {
+      position: relative;
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

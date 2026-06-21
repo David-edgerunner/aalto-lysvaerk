@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroHeadline from '@/components/hero/HeroHeadline.astro';
+import HeroLightCone from '@/components/hero/HeroLightCone.astro';
+import WorkIndexPinned from '@/components/work/WorkIndexPinned.astro';
+import RecognitionTicker from '@/components/common/RecognitionTicker.astro';
+
+const projects = (await getCollection('work')).sort((a, b) => a.data.number.localeCompare(b.data.number));
+---
+
+<BaseLayout>
+  <div class="hero-wrap">
+    <HeroLightCone />
+    <HeroHeadline />
+  </div>
+
+  <WorkIndexPinned projects={projects} />
+
+  <section class="practice site-section">
+    <div class="page-shell practice-grid">
+      <p class="display-md statement">
+        Aalto Lysværk designs light as a public material. It works with darkness, conservation, movement, and time, so buildings can be understood after daylight has left them.
+      </p>
+      <div class="practice-copy">
+        <p>
+          The studio works with architects, institutions, city teams, and private clients who need light to be exact rather than spectacular. Each project begins with the hours of use, the surfaces that matter, and the people who must maintain the result.
+        </p>
+        <p>
+          Drawings are kept spare. Mock-ups are preferred. A project is complete when the lighting feels inevitable, the controls are clear, and the room can hold both attention and ordinary use.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <RecognitionTicker />
+</BaseLayout>
+
+<style>
+  .hero-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .practice-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .statement {
+    grid-column: 1 / 11;
+    max-width: 15ch;
+  }
+
+  .practice-copy {
+    grid-column: 5 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 800px) {
+    .statement,
+    .practice-copy {
+      grid-column: 1 / -1;
+    }
+
+    .practice-copy {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,247 @@
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/fraunces-latin-wght-italic.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-tight-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ink: #0A0A0A;
+    --ink-soft: #2B2B2B;
+    --paper: #F4F1EA;
+    --paper-alt: #ECE7DC;
+    --lumen: #FF4D17;
+    --rule: #0A0A0A1A;
+    --outer: clamp(20px, 4vw, 64px);
+    --display-xl: clamp(72px, 12vw, 196px);
+    --display-lg: clamp(56px, 8vw, 128px);
+    --display-md: clamp(40px, 5vw, 72px);
+    font-family: "Inter Tight Variable", "Inter Tight", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    scroll-behavior: auto;
+  }
+
+  body {
+    min-width: 320px;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter Tight Variable", "Inter Tight", sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: 0;
+    font-feature-settings: "ss01", "ss02", "dlig";
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--lumen);
+  }
+
+  img,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+    border-radius: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  select {
+    text-transform: none;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 12px;
+  }
+
+  textarea {
+    min-height: 176px;
+    resize: vertical;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--lumen);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--lumen);
+    color: var(--paper);
+  }
+}
+
+@layer components {
+  .page-shell {
+    width: min(100%, 1440px);
+    margin-inline: auto;
+    padding-inline: var(--outer);
+  }
+
+  .site-section {
+    padding-block: clamp(64px, 11vw, 160px);
+    border-top: 1px solid var(--rule);
+  }
+
+  .display-xl {
+    font-family: "Fraunces Variable", Fraunces, serif;
+    font-size: var(--display-xl);
+    font-weight: 360;
+    line-height: 0.92;
+    letter-spacing: 0;
+    font-variation-settings: "opsz" 144, "SOFT" 80, "WONK" 1;
+  }
+
+  .display-lg {
+    font-family: "Fraunces Variable", Fraunces, serif;
+    font-size: var(--display-lg);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0;
+    font-variation-settings: "opsz" 96, "SOFT" 60, "WONK" 1;
+  }
+
+  .display-md {
+    font-family: "Fraunces Variable", Fraunces, serif;
+    font-size: var(--display-md);
+    font-weight: 420;
+    line-height: 1.02;
+    letter-spacing: 0;
+    font-variation-settings: "opsz" 48, "SOFT" 40, "WONK" 1;
+  }
+
+  .heading-lg {
+    font-size: 28px;
+    font-weight: 560;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .heading-md {
+    font-size: 20px;
+    font-weight: 560;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .body-sm {
+    font-size: 14px;
+    font-weight: 440;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .mono-sm {
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .split-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .split-word > span {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .accent-rule {
+    position: relative;
+  }
+
+  .accent-rule::after {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: var(--lumen);
+    content: "";
+  }
+
+  .skip-link {
+    position: fixed;
+    z-index: 100;
+    top: 12px;
+    left: 12px;
+    transform: translateY(-160%);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 10px 12px;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,129 @@
+---
+interface ImageItem {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+const { images } = Astro.props as { images: ImageItem[] };
+---
+
+<div class="embla" data-embla>
+  <div class="embla-viewport" data-embla-viewport>
+    <div class="embla-container">
+      {
+        images.map((image) => (
+          <figure class="embla-slide">
+            <img
+              src={image.src}
+              alt={image.alt}
+              width="1200"
+              height="750"
+              loading="lazy"
+              decoding="async"
+              data-placeholder="true"
+            />
+            <figcaption class="mono-sm">{image.caption}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+  <div class="embla-controls" aria-label="Gallery controls">
+    <button class="mono-sm" type="button" data-embla-prev>Previous</button>
+    <button class="mono-sm" type="button" data-embla-next>Next</button>
+  </div>
+</div>
+
+<script>
+  import EmblaCarousel from 'embla-carousel';
+
+  const roots = document.querySelectorAll<HTMLElement>('[data-embla]');
+  const cleanups: Array<() => void> = [];
+
+  roots.forEach((root) => {
+    const viewport = root.querySelector<HTMLElement>('[data-embla-viewport]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-embla-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-embla-next]');
+    if (!viewport || !prev || !next) return;
+
+    const embla = EmblaCarousel(viewport, { align: 'start', loop: false });
+    const update = () => {
+      prev.disabled = !embla.canScrollPrev();
+      next.disabled = !embla.canScrollNext();
+    };
+
+    const goPrev = () => embla.scrollPrev();
+    const goNext = () => embla.scrollNext();
+
+    prev.addEventListener('click', goPrev);
+    next.addEventListener('click', goNext);
+    embla.on('select', update);
+    embla.on('reInit', update);
+    update();
+
+    cleanups.push(() => {
+      prev.removeEventListener('click', goPrev);
+      next.removeEventListener('click', goNext);
+      embla.destroy();
+    });
+  });
+
+  document.addEventListener('astro:before-swap', () => cleanups.forEach((cleanup) => cleanup()), { once: true });
+</script>
+
+<style>
+  .embla {
+    display: grid;
+    gap: 20px;
+  }
+
+  .embla-viewport {
+    overflow: hidden;
+  }
+
+  .embla-container {
+    display: flex;
+    gap: 24px;
+  }
+
+  .embla-slide {
+    flex: 0 0 calc((100% - 48px) / 3);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .embla-slide img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: var(--paper-alt);
+  }
+
+  .embla-slide figcaption {
+    margin-top: 8px;
+  }
+
+  .embla-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .embla-controls button {
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    padding: 10px 12px;
+  }
+
+  .embla-controls button:disabled {
+    opacity: 0.35;
+  }
+
+  @media (max-width: 760px) {
+    .embla-slide {
+      flex-basis: 100%;
+    }
+  }
+</style>
